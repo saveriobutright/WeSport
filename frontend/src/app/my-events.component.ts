@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ApiService, EventResponse } from './api.service';
@@ -97,6 +97,7 @@ import { finalize } from 'rxjs';
 
     </div>
     `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .block { margin-top:16px }
     table { width:100%; border-collapse: collapse; }

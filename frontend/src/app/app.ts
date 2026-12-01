@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet, RouterLink } from '@angular/router';
 
 import { AuthService } from './auth.service';
@@ -8,6 +8,7 @@ import { AuthService } from './auth.service';
   standalone: true,
   imports: [RouterOutlet, RouterLink],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./app.scss']
 })
 export class App {

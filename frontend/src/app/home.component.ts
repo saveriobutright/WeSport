@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService, EventResponse } from './api.service';
 import { RouterLink } from '@angular/router';
@@ -33,6 +33,7 @@ import { RouterLink } from '@angular/router';
     }
   </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles:[`
     .toolbar { margin: 8px 0 16px; }
     .toolbar a { text-decoration: none; }

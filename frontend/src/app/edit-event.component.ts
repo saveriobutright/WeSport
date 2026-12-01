@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
@@ -128,6 +128,7 @@ import { ErrorService } from './error.service';
                 <div class="alert alert-ok" >{{message}}</div>
               }
     `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .form { display:grid; gap:12px; max-width:560px }
     .form-row { display:grid; gap:6px }

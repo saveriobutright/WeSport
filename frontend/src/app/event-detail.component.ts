@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiService, EventResponse } from './api.service';
@@ -78,6 +78,7 @@ import { RouterLink } from '@angular/router';
   </div>
   }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles:[`.actions{margin-top:12px;display:flex;gap:8px}.msg{margin-top:8px;color:green}`]
 })
 
