@@ -1,5 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';             
 import { Router } from '@angular/router';
@@ -9,112 +9,121 @@ import { ErrorService } from './error.service';
 @Component({
   standalone: true,
   selector: 'app-create-event',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule, FormsModule],
   template: `
     <h2 class="page-title">Crea evento</h2>
 
     <form class="form" [formGroup]="form" (ngSubmit)="submit()">
-      
+
       <label class="form-row">
         <span>Sport</span>
         <select formControlName="sportId">
-          <option *ngFor="let s of sports" [value]="s.id">{{ s.name }}</option>
+          @for (s of sports; track s) {
+            <option [value]="s.id">{{ s.name }}</option>
+          }
           <option value="" disabled>──────────</option>
           <option value="_add">➕ Aggiungi nuovo sport…</option>
         </select>
       </label>
 
-      
-      <div class="inline-form" *ngIf="form.get('sportId')?.value === '_add'">
-        <input type="text"
-               placeholder="Nome sport"
-               [(ngModel)]="newSportName"
-               name="newSportName"
-               [ngModelOptions]="{ standalone: true }" />
 
-        <div class="actions">
-          <button type="button"
-                  class="btn btn-primary"
-                  (click)="saveNewSport()"
-                  [disabled]="!(newSportName || '').trim() || savingSport">
-            Salva
-          </button>
-          <button type="button" class="btn btn-outline" (click)="cancelAddSport()">Annulla</button>
-        </div>
-      </div>
+      @if (form.get('sportId')?.value === '_add') {
+        <div class="inline-form">
+          <input type="text"
+            placeholder="Nome sport"
+            [(ngModel)]="newSportName"
+            name="newSportName"
+            [ngModelOptions]="{ standalone: true }" />
+            <div class="actions">
+              <button type="button"
+                class="btn btn-primary"
+                (click)="saveNewSport()"
+                [disabled]="!(newSportName || '').trim() || savingSport">
+                Salva
+              </button>
+              <button type="button" class="btn btn-outline" (click)="cancelAddSport()">Annulla</button>
+            </div>
+          </div>
+        }
 
-      
-      <label class="form-row">
-        <span>Location</span>
-        <select formControlName="locationId">
-          <option *ngFor="let l of locations" [value]="l.id">{{ l.name }}</option>
-          <option value="" disabled>──────────</option>
-          <option value="_add">➕ Aggiungi nuova location…</option>
-        </select>
-      </label>
 
-      
-      <div class="inline-form" *ngIf="form.get('locationId')?.value === '_add'">
-        <input type="text"
-               placeholder="Nome"
-               [(ngModel)]="newLoc.name"
-               name="newLocName"
-               [ngModelOptions]="{ standalone: true }" />
-        <input type="text"
-               placeholder="Indirizzo"
-               [(ngModel)]="newLoc.address"
-               name="newLocAddr"
-               [ngModelOptions]="{ standalone: true }" />
-        <div class="grid-2">
-          <input type="number"
-                 placeholder="Lat (opzionale)"
-                 [(ngModel)]="newLoc.lat"
-                 name="newLocLat"
-                 [ngModelOptions]="{ standalone: true }" />
-          <input type="number"
-                 placeholder="Lng (opzionale)"
-                 [(ngModel)]="newLoc.lng"
-                 name="newLocLng"
-                 [ngModelOptions]="{ standalone: true }" />
-        </div>
+        <label class="form-row">
+          <span>Location</span>
+          <select formControlName="locationId">
+            @for (l of locations; track l) {
+              <option [value]="l.id">{{ l.name }}</option>
+            }
+            <option value="" disabled>──────────</option>
+            <option value="_add">➕ Aggiungi nuova location…</option>
+          </select>
+        </label>
 
-        <div class="actions">
-          <button type="button"
-                  class="btn btn-primary"
-                  (click)="saveNewLocation()"
-                  [disabled]="!(newLoc.name || '').trim() || !(newLoc.address || '').trim() || savingLoc">
-            Salva
-          </button>
-          <button type="button" class="btn btn-outline" (click)="cancelAddLocation()">Annulla</button>
-        </div>
-      </div>
 
-      
-      <label class="form-row">
-        <span>Data e ora</span>
-        <input type="datetime-local" formControlName="startAt">
-      </label>
+        @if (form.get('locationId')?.value === '_add') {
+          <div class="inline-form">
+            <input type="text"
+              placeholder="Nome"
+              [(ngModel)]="newLoc.name"
+              name="newLocName"
+              [ngModelOptions]="{ standalone: true }" />
+              <input type="text"
+                placeholder="Indirizzo"
+                [(ngModel)]="newLoc.address"
+                name="newLocAddr"
+                [ngModelOptions]="{ standalone: true }" />
+                <div class="grid-2">
+                  <input type="number"
+                    placeholder="Lat (opzionale)"
+                    [(ngModel)]="newLoc.lat"
+                    name="newLocLat"
+                    [ngModelOptions]="{ standalone: true }" />
+                    <input type="number"
+                      placeholder="Lng (opzionale)"
+                      [(ngModel)]="newLoc.lng"
+                      name="newLocLng"
+                      [ngModelOptions]="{ standalone: true }" />
+                    </div>
+                    <div class="actions">
+                      <button type="button"
+                        class="btn btn-primary"
+                        (click)="saveNewLocation()"
+                        [disabled]="!(newLoc.name || '').trim() || !(newLoc.address || '').trim() || savingLoc">
+                        Salva
+                      </button>
+                      <button type="button" class="btn btn-outline" (click)="cancelAddLocation()">Annulla</button>
+                    </div>
+                  </div>
+                }
 
-      
-      <label class="form-row">
-        <span>Max partecipanti</span>
-        <input type="number" formControlName="maxParticipants" min="1">
-      </label>
 
-      
-      <label class="form-row">
-        <span>Costo totale (€)</span>
-        <input type="number" formControlName="totalCost" step="0.01" min="0">
-      </label>
+                <label class="form-row">
+                  <span>Data e ora</span>
+                  <input type="datetime-local" formControlName="startAt">
+                </label>
 
-      <div class="actions">
-        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || savingSport || savingLoc">Crea</button>
-        <button type="button" class="btn btn-outline" (click)="router.navigate(['/'])">Annulla</button>
-      </div>
-    </form>
 
-    <div class="msg" *ngIf="message">{{ message }}</div>
-  `,
+                <label class="form-row">
+                  <span>Max partecipanti</span>
+                  <input type="number" formControlName="maxParticipants" min="1">
+                </label>
+
+
+                <label class="form-row">
+                  <span>Costo totale (€)</span>
+                  <input type="number" formControlName="totalCost" step="0.01" min="0">
+                </label>
+
+                <div class="actions">
+                  <button type="submit" class="btn btn-primary" [disabled]="form.invalid || savingSport || savingLoc">Crea</button>
+                  <button type="button" class="btn btn-outline" (click)="router.navigate(['/'])">Annulla</button>
+                </div>
+              </form>
+
+              @if (message) {
+                <div class="msg">{{ message }}</div>
+              }
+    `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .form { display:grid; gap:12px; max-width:560px }
     .form-row { display:grid; gap:6px }
@@ -137,7 +146,7 @@ export class CreateEventComponent implements OnInit {
   locations: any[] = [];
   message = '';
 
-  
+
   newSportName = '';
   savingSport = false;
 
@@ -156,7 +165,7 @@ export class CreateEventComponent implements OnInit {
   ngOnInit() {
     this.api.sports().subscribe(s => {
       this.sports = s;
-      
+
       if (this.form.get('sportId')?.value == null && s.length) {
         this.form.patchValue({ sportId: s[0].id });
       }
@@ -169,7 +178,7 @@ export class CreateEventComponent implements OnInit {
     });
   }
 
-  
+
   saveNewSport() {
     const name = (this.newSportName || '').trim();
     if (!name) return;
@@ -196,7 +205,7 @@ export class CreateEventComponent implements OnInit {
     if (this.sports.length) this.form.patchValue({ sportId: this.sports[0].id });
   }
 
-  
+
   saveNewLocation() {
     const payload = {
       name: (this.newLoc.name || '').trim(),
@@ -228,11 +237,11 @@ export class CreateEventComponent implements OnInit {
     if (this.locations.length) this.form.patchValue({ locationId: this.locations[0].id });
   }
 
-  
+
   submit() {
     if (this.form.invalid) return;
 
-    
+
     const sportSel = this.form.get('sportId')?.value;
     const locSel = this.form.get('locationId')?.value;
     if (sportSel === '_add' || locSel === '_add') {

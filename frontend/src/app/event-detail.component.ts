@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiService, EventResponse } from './api.service';
@@ -11,59 +11,74 @@ import { RouterLink } from '@angular/router';
   selector: 'app-event-detail',
   imports: [CommonModule, RouterLink],
   template: `
-  <div class="container" *ngIf="event">
-    <div class="card pad stack-12">
-      <div>
-        <h2 class="page-title" style="margin:0">{{event.sport}} <span class="muted">@ {{event.location}}</span></h2>
-        <div class="muted">{{event.address}}</div>
-      </div>
-
-      <div class="form-row">
-        <div class="card pad">
-          <div><b>Quando</b><div class="muted">{{event.startAt | date:'full'}}</div></div>
+  @if (event) {
+    <div class="container">
+      <div class="card pad stack-12">
+        <div>
+          <h2 class="page-title" style="margin:0">{{event.sport}} <span class="muted">@ {{event.location}}</span></h2>
+          <div class="muted">{{event.address}}</div>
         </div>
-        <div class="card pad">
-          <div><b>Partecipanti</b><div class="muted">{{event.currentParticipants}} / {{event.maxParticipants}}</div></div>
+        <div class="form-row">
+          <div class="card pad">
+            <div><b>Quando</b><div class="muted">{{event.startAt | date:'full'}}</div></div>
+          </div>
+          <div class="card pad">
+            <div><b>Partecipanti</b><div class="muted">{{event.currentParticipants}} / {{event.maxParticipants}}</div></div>
+          </div>
         </div>
-      </div>
-
-      <div class="form-row">
-        <div class="card pad">
-          <div><b>Totale</b><div class="muted">{{event.totalCost | currency:'EUR'}}</div></div>
-        </div>
-        <div class="card pad">
-          <div><b>Stato</b>
+        <div class="form-row">
+          <div class="card pad">
+            <div><b>Totale</b><div class="muted">{{event.totalCost | currency:'EUR'}}</div></div>
+          </div>
+          <div class="card pad">
+            <div><b>Stato</b>
             <div><span class="badge" [ngClass]="event.status==='FULL' ? 'badge-full' : 'badge-open'">{{event.status}}</span></div>
           </div>
         </div>
       </div>
-
       <div class="form-actions" style="margin-top:6px">
-        <button class="btn btn-outline" (click)="login()" *ngIf="!auth.isLoggedIn()">
-          Login per partecipare
-        </button>
-        <button class="btn btn-primary" (click)="join()" *ngIf="auth.isLoggedIn() && !isParticipating">
-          Partecipa
-        </button>
-        <button class="btn btn-outline" (click)="cancel()" *ngIf="auth.isLoggedIn() && isParticipating">
-          Annulla partecipazione
-        </button>
-        <button class="btn" (click)="pay()" *ngIf="auth.isLoggedIn() && isParticipating">
-          Paga quota
-        </button>
-        <a class="btn btn-outline" [routerLink]="['/events', event.id, 'edit']" *ngIf="canEdit()">
-          Modifica
-        </a>
-        <button class="btn btn-danger" (click)="remove()" [disabled]="(event.currentParticipants || 0) > 0" *ngIf="canEdit()">
-          Elimina
-        </button>
+        @if (!auth.isLoggedIn()) {
+          <button class="btn btn-outline" (click)="login()">
+            Login per partecipare
+          </button>
+        }
+        @if (auth.isLoggedIn() && !isParticipating) {
+          <button class="btn btn-primary" (click)="join()">
+            Partecipa
+          </button>
+        }
+        @if (auth.isLoggedIn() && isParticipating) {
+          <button class="btn btn-outline" (click)="cancel()">
+            Annulla partecipazione
+          </button>
+        }
+        @if (auth.isLoggedIn() && isParticipating) {
+          <button class="btn" (click)="pay()">
+            Paga quota
+          </button>
+        }
+        @if (canEdit()) {
+          <a class="btn btn-outline" [routerLink]="['/events', event.id, 'edit']">
+            Modifica
+          </a>
+        }
+        @if (canEdit()) {
+          <button class="btn btn-danger" (click)="remove()" [disabled]="(event.currentParticipants || 0) > 0">
+            Elimina
+          </button>
+        }
       </div>
-
-      <div *ngIf="message" class="alert alert-ok">{{message}}</div>
-      <div *ngIf="error" class="alert alert-err">{{error}}</div>
+      @if (message) {
+        <div class="alert alert-ok">{{message}}</div>
+      }
+      @if (error) {
+        <div class="alert alert-err">{{error}}</div>
+      }
     </div>
   </div>
+  }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles:[`.actions{margin-top:12px;display:flex;gap:8px}.msg{margin-top:8px;color:green}`]
 })
 
@@ -84,7 +99,7 @@ export class EventDetailComponent implements OnInit {
     this.id = Number(this.route.snapshot.paramMap.get('id'));
     this.load();
   }
-  
+
   load(){ 
     this.api.getEvent(this.id).subscribe(e => this.event = e);
     if (this.auth.isLoggedIn()) {

@@ -34,8 +34,8 @@ The project demonstrates REST API design, JWT-based authentication, role-based a
 
 ### Frontend
 
-- Angular 20
-- TypeScript 5.9
+- Angular 22
+- TypeScript 6.0
 - RxJS
 - Keycloak JS
 
@@ -79,7 +79,7 @@ Install the following software:
 
 - Docker Desktop
 - Java 17
-- Node.js 22.12 or later in the 22.x series, with npm
+- Node.js 22.22.3 or later in the 22.x series, with npm
 - Git
 
 ### Quick start on Windows
