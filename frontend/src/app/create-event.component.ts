@@ -36,7 +36,7 @@ import { ErrorService } from './error.service';
           <button type="button"
                   class="btn btn-primary"
                   (click)="saveNewSport()"
-                  [disabled]="!newSportName?.trim() || savingSport">
+                  [disabled]="!(newSportName || '').trim() || savingSport">
             Salva
           </button>
           <button type="button" class="btn btn-outline" (click)="cancelAddSport()">Annulla</button>
@@ -82,7 +82,7 @@ import { ErrorService } from './error.service';
           <button type="button"
                   class="btn btn-primary"
                   (click)="saveNewLocation()"
-                  [disabled]="!newLoc.name?.trim() || !newLoc.address?.trim() || savingLoc">
+                  [disabled]="!(newLoc.name || '').trim() || !(newLoc.address || '').trim() || savingLoc">
             Salva
           </button>
           <button type="button" class="btn btn-outline" (click)="cancelAddLocation()">Annulla</button>
