@@ -60,6 +60,36 @@ jobs:
           chmod +x mvnw
           ./mvnw --batch-mode test
 
+      - name: Set up Node.js for the demo capture
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Render the live demo catalog
+        shell: bash
+        run: |
+          chmod +x backend/wesport-backend/mvnw
+          (cd backend/wesport-backend && ./mvnw --batch-mode spring-boot:run) > /tmp/wesport-backend.log 2>&1 &
+          (cd frontend && npm ci && npm start) > /tmp/wesport-frontend.log 2>&1 &
+          curl --retry 45 --retry-connrefused --retry-delay 2 --fail --silent --show-error http://localhost:8081/api/public/health
+          for load in 1 2; do
+            docker compose -f docker/docker-compose.yml exec -T postgres psql -U wesport -d wesport -f - < docker/demo.sql
+          done
+          curl --fail --silent http://localhost:8081/api/public/events | jq -e 'length == 3'
+          curl --retry 45 --retry-connrefused --retry-delay 2 --fail --silent --show-error http://localhost:4200/ > /dev/null
+          npx --yes playwright screenshot --channel chrome --viewport-size=1200,630 --wait-for-selector='.card-item' --timeout=25000 http://localhost:4200 /tmp/wesport-catalog.png
+          base64 -w 160 /tmp/wesport-catalog.png | sed 's/^/WESPORT_SCREENSHOT:/'
+
+      - name: Upload the demo screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: wesport-demo-catalog
+          path: /tmp/wesport-catalog.png
+
+      - name: Show app logs if the demo fails
+        if: failure()
+        run: cat /tmp/wesport-{backend,frontend}.log || true
+
       - name: Show service logs on failure
         if: failure()
         run: docker compose -f docker/docker-compose.yml logs
