@@ -12,76 +12,91 @@ import { finalize } from 'rxjs';
   imports: [CommonModule, RouterModule],
   template: `
     <div class="container">
-    <h2 class="page-title">I miei eventi</h2>
+      <h2 class="page-title">I miei eventi</h2>
 
-    <ng-container *ngIf="!auth.isLoggedIn(); else logged">
-      <div class="card pad stack-8">
-        <p>Devi effettuare il login per vedere i tuoi eventi.</p>
-        <div><button class="btn btn-primary" (click)="login()">Login</button></div>
-      </div>
-    </ng-container>
-
-    <ng-template #logged>
-      <section class="stack-12">
-        <div class="card pad">
-          <h3 style="margin:0 0 8px">Organizzati da me</h3>
-
-          <div *ngIf="loadingOrg" class="muted">Caricamento…</div>
-          <div *ngIf="errorOrg" class="alert alert-err">{{errorOrg}}</div>
-
-          <table class="table" *ngIf="!loadingOrg && !errorOrg">
-            <thead><tr>
-              <th>ID</th><th>Sport</th><th>Location</th><th>Quando</th><th>Partecipanti</th><th>Stato</th><th style="width:1%"></th>
-            </tr></thead>
-            <tbody>
-              <tr *ngFor="let e of organized">
-                <td>{{e.id}}</td>
-                <td>{{e.sport}}</td>
-                <td>{{e.location}}</td>
-                <td>{{e.startAt | date:'short'}}</td>
-                <td>{{e.currentParticipants}} / {{e.maxParticipants}}</td>
-                <td><span class="badge" [ngClass]="e.status==='FULL' ? 'badge-full' : 'badge-open'">{{e.status}}</span></td>
-                <td style="white-space:nowrap; display:flex; gap:8px">
-                  <a class="btn btn-outline" [routerLink]="['/events', e.id]">Apri</a>
-                  <a class="btn" [routerLink]="['/events', e.id, 'edit']">Modifica</a>
-                  <button class="btn btn-danger" (click)="del(e)" [disabled]="busyId===e.id || e.currentParticipants>0" title="Non eliminabile se ci sono partecipanti">Elimina</button>
-                </td>
-              </tr>
-              <tr *ngIf="organized.length===0"><td colspan="7" class="muted">Nessun evento organizzato.</td></tr>
-            </tbody>
-          </table>
+      @if (!auth.isLoggedIn()) {
+        <div class="card pad stack-8">
+          <p>Devi effettuare il login per vedere i tuoi eventi.</p>
+          <div><button class="btn btn-primary" (click)="login()">Login</button></div>
         </div>
+      } @else {
+        <section class="stack-12">
+          <div class="card pad">
+            <h3 style="margin:0 0 8px">Organizzati da me</h3>
+            @if (loadingOrg) {
+              <div class="muted">Caricamento…</div>
+            }
+            @if (errorOrg) {
+              <div class="alert alert-err">{{errorOrg}}</div>
+            }
+            @if (!loadingOrg && !errorOrg) {
+              <table class="table">
+                <thead><tr>
+                  <th>ID</th><th>Sport</th><th>Location</th><th>Quando</th><th>Partecipanti</th><th>Stato</th><th style="width:1%"></th>
+                </tr></thead>
+                <tbody>
+                  @for (e of organized; track e) {
+                    <tr>
+                      <td>{{e.id}}</td>
+                      <td>{{e.sport}}</td>
+                      <td>{{e.location}}</td>
+                      <td>{{e.startAt | date:'short'}}</td>
+                      <td>{{e.currentParticipants}} / {{e.maxParticipants}}</td>
+                      <td><span class="badge" [ngClass]="e.status==='FULL' ? 'badge-full' : 'badge-open'">{{e.status}}</span></td>
+                      <td style="white-space:nowrap; display:flex; gap:8px">
+                        <a class="btn btn-outline" [routerLink]="['/events', e.id]">Apri</a>
+                        <a class="btn" [routerLink]="['/events', e.id, 'edit']">Modifica</a>
+                        <button class="btn btn-danger" (click)="del(e)" [disabled]="busyId===e.id || e.currentParticipants>0" title="Non eliminabile se ci sono partecipanti">Elimina</button>
+                      </td>
+                    </tr>
+                  }
+                  @if (organized.length===0) {
+                    <tr><td colspan="7" class="muted">Nessun evento organizzato.</td></tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+          <div class="card pad">
+            <h3 style="margin:0 0 8px">A cui partecipo</h3>
+            @if (loadingPart) {
+              <div class="muted">Caricamento…</div>
+            }
+            @if (errorPart) {
+              <div class="alert alert-err">{{errorPart}}</div>
+            }
+            @if (!loadingPart && !errorPart) {
+              <table class="table">
+                <thead><tr>
+                  <th>ID</th><th>Sport</th><th>Location</th><th>Quando</th><th>Partecipanti</th><th>Stato</th><th></th>
+                </tr></thead>
+                <tbody>
+                  @for (e of participating; track e) {
+                    <tr>
+                      <td>{{e.id}}</td>
+                      <td>{{e.sport}}</td>
+                      <td>{{e.location}}</td>
+                      <td>{{e.startAt | date:'short'}}</td>
+                      <td>{{e.currentParticipants}} / {{e.maxParticipants}}</td>
+                      <td><span class="badge" [ngClass]="e.status==='FULL' ? 'badge-full' : 'badge-open'">{{e.status}}</span></td>
+                      <td><a class="btn btn-outline" [routerLink]="['/events', e.id]">Apri</a></td>
+                    </tr>
+                  }
+                  @if (participating.length===0) {
+                    <tr><td colspan="7" class="muted">Non stai partecipando ad alcun evento.</td></tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+          @if (message) {
+            <div class="alert alert-ok">{{message}}</div>
+          }
+        </section>
+      }
 
-        <div class="card pad">
-          <h3 style="margin:0 0 8px">A cui partecipo</h3>
-
-          <div *ngIf="loadingPart" class="muted">Caricamento…</div>
-          <div *ngIf="errorPart" class="alert alert-err">{{errorPart}}</div>
-
-          <table class="table" *ngIf="!loadingPart && !errorPart">
-            <thead><tr>
-              <th>ID</th><th>Sport</th><th>Location</th><th>Quando</th><th>Partecipanti</th><th>Stato</th><th></th>
-            </tr></thead>
-            <tbody>
-              <tr *ngFor="let e of participating">
-                <td>{{e.id}}</td>
-                <td>{{e.sport}}</td>
-                <td>{{e.location}}</td>
-                <td>{{e.startAt | date:'short'}}</td>
-                <td>{{e.currentParticipants}} / {{e.maxParticipants}}</td>
-                <td><span class="badge" [ngClass]="e.status==='FULL' ? 'badge-full' : 'badge-open'">{{e.status}}</span></td>
-                <td><a class="btn btn-outline" [routerLink]="['/events', e.id]">Apri</a></td>
-              </tr>
-              <tr *ngIf="participating.length===0"><td colspan="7" class="muted">Non stai partecipando ad alcun evento.</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="alert alert-ok" *ngIf="message">{{message}}</div>
-      </section>
-    </ng-template>
-  </div>
-  `,
+    </div>
+    `,
   styles: [`
     .block { margin-top:16px }
     table { width:100%; border-collapse: collapse; }

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,7 +11,7 @@ import { ErrorService } from './error.service';
 @Component({
   standalone: true,
   selector: 'app-edit-event',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule, FormsModule],
   template: `
     <h2>Modifica evento #{{id}}</h2>
 
@@ -20,102 +20,114 @@ import { ErrorService } from './error.service';
       <label class="form-row">
         <span>Sport</span>
         <select formControlName="sportId">
-          <option *ngFor="let s of sports" [value]="s.id">{{ s.name }}</option>
+          @for (s of sports; track s) {
+            <option [value]="s.id">{{ s.name }}</option>
+          }
           <option value="" disabled>──────────</option>
           <option value="_add">➕ Aggiungi nuovo sport…</option>
         </select>
       </label>
 
       <!-- Inline add SPORT -->
-      <div class="inline-form" *ngIf="form.get('sportId')?.value === '_add'">
-        <input type="text"
-               placeholder="Nome sport"
-               [(ngModel)]="newSportName"
-               name="newSportName"
-               [ngModelOptions]="{ standalone: true }" />
-        <div class="actions">
-          <button type="button"
-                  class="btn btn-primary"
-                  (click)="saveNewSport()"
-                  [disabled]="!(newSportName || '').trim() || savingSport">
-            Salva
-          </button>
-          <button type="button" class="btn btn-outline" (click)="cancelAddSport()">Annulla</button>
-        </div>
-      </div>
+      @if (form.get('sportId')?.value === '_add') {
+        <div class="inline-form">
+          <input type="text"
+            placeholder="Nome sport"
+            [(ngModel)]="newSportName"
+            name="newSportName"
+            [ngModelOptions]="{ standalone: true }" />
+            <div class="actions">
+              <button type="button"
+                class="btn btn-primary"
+                (click)="saveNewSport()"
+                [disabled]="!(newSportName || '').trim() || savingSport">
+                Salva
+              </button>
+              <button type="button" class="btn btn-outline" (click)="cancelAddSport()">Annulla</button>
+            </div>
+          </div>
+        }
 
-      <!-- LOCATION -->
-      <label class="form-row">
-        <span>Location</span>
-        <select formControlName="locationId">
-          <option *ngFor="let l of locations" [value]="l.id">{{ l.name }}</option>
-          <option value="" disabled>──────────</option>
-          <option value="_add">➕ Aggiungi nuova location…</option>
-        </select>
-      </label>
+        <!-- LOCATION -->
+        <label class="form-row">
+          <span>Location</span>
+          <select formControlName="locationId">
+            @for (l of locations; track l) {
+              <option [value]="l.id">{{ l.name }}</option>
+            }
+            <option value="" disabled>──────────</option>
+            <option value="_add">➕ Aggiungi nuova location…</option>
+          </select>
+        </label>
 
-      <!-- Inline add LOCATION -->
-      <div class="inline-form" *ngIf="form.get('locationId')?.value === '_add'">
-        <input type="text"
-               placeholder="Nome"
-               [(ngModel)]="newLoc.name"
-               name="newLocName"
-               [ngModelOptions]="{ standalone: true }" />
-        <input type="text"
-               placeholder="Indirizzo"
-               [(ngModel)]="newLoc.address"
-               name="newLocAddr"
-               [ngModelOptions]="{ standalone: true }" />
-        <div class="grid-2">
-          <input type="number"
-                 placeholder="Lat (opzionale)"
-                 [(ngModel)]="newLoc.lat"
-                 name="newLocLat"
-                 [ngModelOptions]="{ standalone: true }" />
-          <input type="number"
-                 placeholder="Lng (opzionale)"
-                 [(ngModel)]="newLoc.lng"
-                 name="newLocLng"
-                 [ngModelOptions]="{ standalone: true }" />
-        </div>
-        <div class="actions">
-          <button type="button"
-                  class="btn btn-primary"
-                  (click)="saveNewLocation()"
-                  [disabled]="!(newLoc.name || '').trim() || !(newLoc.address || '').trim() || savingLoc">
-            Salva
-          </button>
-          <button type="button" class="btn btn-outline" (click)="cancelAddLocation()">Annulla</button>
-        </div>
-      </div>
+        <!-- Inline add LOCATION -->
+        @if (form.get('locationId')?.value === '_add') {
+          <div class="inline-form">
+            <input type="text"
+              placeholder="Nome"
+              [(ngModel)]="newLoc.name"
+              name="newLocName"
+              [ngModelOptions]="{ standalone: true }" />
+              <input type="text"
+                placeholder="Indirizzo"
+                [(ngModel)]="newLoc.address"
+                name="newLocAddr"
+                [ngModelOptions]="{ standalone: true }" />
+                <div class="grid-2">
+                  <input type="number"
+                    placeholder="Lat (opzionale)"
+                    [(ngModel)]="newLoc.lat"
+                    name="newLocLat"
+                    [ngModelOptions]="{ standalone: true }" />
+                    <input type="number"
+                      placeholder="Lng (opzionale)"
+                      [(ngModel)]="newLoc.lng"
+                      name="newLocLng"
+                      [ngModelOptions]="{ standalone: true }" />
+                    </div>
+                    <div class="actions">
+                      <button type="button"
+                        class="btn btn-primary"
+                        (click)="saveNewLocation()"
+                        [disabled]="!(newLoc.name || '').trim() || !(newLoc.address || '').trim() || savingLoc">
+                        Salva
+                      </button>
+                      <button type="button" class="btn btn-outline" (click)="cancelAddLocation()">Annulla</button>
+                    </div>
+                  </div>
+                }
 
-      <!-- DATA/ORA -->
-      <label class="form-row">
-        <span>Data e ora</span>
-        <input type="datetime-local" formControlName="startAt">
-      </label>
+                <!-- DATA/ORA -->
+                <label class="form-row">
+                  <span>Data e ora</span>
+                  <input type="datetime-local" formControlName="startAt">
+                </label>
 
-      <!-- MAX -->
-      <label class="form-row">
-        <span>Max partecipanti</span>
-        <input type="number" formControlName="maxParticipants" min="1">
-      </label>
+                <!-- MAX -->
+                <label class="form-row">
+                  <span>Max partecipanti</span>
+                  <input type="number" formControlName="maxParticipants" min="1">
+                </label>
 
-      <!-- COSTO -->
-      <label class="form-row">
-        <span>Costo totale (€)</span>
-        <input type="number" formControlName="totalCost" step="0.01" min="0">
-      </label>
+                <!-- COSTO -->
+                <label class="form-row">
+                  <span>Costo totale (€)</span>
+                  <input type="number" formControlName="totalCost" step="0.01" min="0">
+                </label>
 
-      <div class="actions">
-        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving || savingSport || savingLoc">Salva</button>
-        <button type="button" class="btn btn-outline" (click)="cancel()">Annulla</button>
-      </div>
-    </form>
+                <div class="actions">
+                  <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving || savingSport || savingLoc">Salva</button>
+                  <button type="button" class="btn btn-outline" (click)="cancel()">Annulla</button>
+                </div>
+              </form>
 
-    <div class="alert alert-err" *ngIf="error">{{error}}</div>
-    <div class="alert alert-ok"  *ngIf="message">{{message}}</div>
-  `,
+              @if (error) {
+                <div class="alert alert-err">{{error}}</div>
+              }
+              @if (message) {
+                <div class="alert alert-ok" >{{message}}</div>
+              }
+    `,
   styles: [`
     .form { display:grid; gap:12px; max-width:560px }
     .form-row { display:grid; gap:6px }

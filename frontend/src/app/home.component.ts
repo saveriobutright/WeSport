@@ -11,20 +11,26 @@ import { RouterLink } from '@angular/router';
   <div class="container">
     <h2 class="page-title">Eventi</h2>
 
-    <div *ngIf="events.length===0" class="card pad muted">Nessun evento ancora.</div>
+    @if (events.length===0) {
+      <div class="card pad muted">Nessun evento ancora.</div>
+    }
 
-    <ul class="card-grid" *ngIf="events.length>0">
-      <li *ngFor="let e of events" class="card hover">
-        <a class="card-item" [routerLink]="['/events', e.id]">
-          <div class="kpi">{{e.sport}} <span class="muted">@ {{e.location}}</span></div>
-          <div class="muted" style="margin-top:4px">{{e.startAt | date:'short'}}</div>
-          <div style="margin-top:6px">Posti: <b>{{e.currentParticipants}}</b> / {{e.maxParticipants}}</div>
-          <div style="margin-top:6px">
-            <span class="badge" [ngClass]="e.status==='FULL' ? 'badge-full' : 'badge-open'">{{e.status}}</span>
-          </div>
-        </a>
-      </li>
-    </ul>
+    @if (events.length>0) {
+      <ul class="card-grid">
+        @for (e of events; track e) {
+          <li class="card hover">
+            <a class="card-item" [routerLink]="['/events', e.id]">
+              <div class="kpi">{{e.sport}} <span class="muted">@ {{e.location}}</span></div>
+              <div class="muted" style="margin-top:4px">{{e.startAt | date:'short'}}</div>
+              <div style="margin-top:6px">Posti: <b>{{e.currentParticipants}}</b> / {{e.maxParticipants}}</div>
+              <div style="margin-top:6px">
+                <span class="badge" [ngClass]="e.status==='FULL' ? 'badge-full' : 'badge-open'">{{e.status}}</span>
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+    }
   </div>
   `,
   styles:[`
