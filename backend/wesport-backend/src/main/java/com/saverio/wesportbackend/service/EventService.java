@@ -1,7 +1,6 @@
 package com.saverio.wesportbackend.service;
 
 import com.saverio.wesportbackend.dto.CreateEventRequest;
-import com.saverio.wesportbackend.mapper.EventMapper;
 import com.saverio.wesportbackend.model.*;
 import com.saverio.wesportbackend.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -24,8 +23,6 @@ public class EventService {
     private final SportRepository sportRepo;
     private final LocationRepository locationRepo;
     private final EventParticipantRepository participantRepo;
-    private final AppUserRepository userRepo;
-    private final EventMapper mapper;
     private final AuthFacade auth;
     private final PaymentRepository paymentRepo;
 
