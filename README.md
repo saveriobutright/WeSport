@@ -8,6 +8,10 @@ The project demonstrates REST API design, JWT-based authentication, role-based a
 
 > Payments are simulated for demonstration purposes. No real payment provider or financial transaction is involved.
 
+[Try the demo](#try-wesport) · [Architecture](#architecture) · [Testing](#testing)
+
+![WeSport event catalog showing sample football, basketball, and padel events](docs/images/event-catalog.png)
+
 ## Try WeSport
 
 Start the services with the [local setup](#getting-started). Once the [backend health endpoint](http://localhost:8081/api/public/health) returns `OK`, load the sample catalog from the repository root.
