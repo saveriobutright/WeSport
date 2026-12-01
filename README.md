@@ -79,7 +79,7 @@ Install the following software:
 
 - Docker Desktop
 - Java 17
-- Node.js and npm
+- Node.js 22.12 or later in the 22.x series, with npm
 - Git
 
 ### Quick start on Windows
@@ -124,7 +124,7 @@ In another terminal:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm start
 ```
 
@@ -179,23 +179,25 @@ Docker credentials can also be overridden through environment variables before s
 
 ## Testing
 
-With PostgreSQL and Keycloak running, execute the backend tests:
+Run the event participation unit tests on Windows:
 
-```bash
+```powershell
 cd backend/wesport-backend
-./mvnw test
+.\mvnw.cmd '-Dtest=EventServiceTest' test
 ```
 
-Execute the Angular tests with:
+These tests cover duplicate registrations, capacity, and reopening an event
+when a spot becomes available. They do not require Docker.
+
+For the full backend suite, start PostgreSQL and Keycloak as described above.
+Then run `./mvnw test` on macOS/Linux or `.\mvnw.cmd test` on Windows.
+
+From the `frontend` directory, install dependencies and run the headless
+browser tests and production build:
 
 ```bash
-cd frontend
-npm test -- --watch=false
-```
-
-Build the frontend for production with:
-
-```bash
+npm ci
+npm test -- --watch=false --browsers=ChromeHeadless
 npm run build
 ```
 
