@@ -8,6 +8,28 @@ The project demonstrates REST API design, JWT-based authentication, role-based a
 
 > Payments are simulated for demonstration purposes. No real payment provider or financial transaction is involved.
 
+## Try WeSport
+
+Start the services with the [local setup](#getting-started). Once the [backend health endpoint](http://localhost:8081/api/public/health) returns `OK`, load the sample catalog from the repository root.
+
+**PowerShell**
+
+```powershell
+Get-Content -Raw docker/demo.sql | docker compose -f docker/docker-compose.yml exec -T postgres psql -U wesport -d wesport -f -
+```
+
+**Bash**
+
+```bash
+docker compose -f docker/docker-compose.yml exec -T postgres psql -U wesport -d wesport -f - < docker/demo.sql
+```
+
+The commands use the default local database credentials. The demo catalog is optional and can be loaded again without duplicating upcoming demo events.
+
+Open the [event catalog](http://localhost:4200). You'll see three upcoming events. Register a local account, open **Calcio a 5 @ Campo Demo**, and take its only spot. The event goes from `OPEN` to `FULL`. Leave the event to see it reopen. For the organizer workflow, assign `ORGANIZER` to a separate local account in [Keycloak](#authentication-and-roles), then sign in with that account and create an event.
+
+See [Testing](#testing) for the automated PostgreSQL test with two players competing for the final spot.
+
 ## Features
 
 - Browse public sports events
@@ -191,6 +213,8 @@ when a spot becomes available. They do not require Docker.
 
 For the full backend suite, start PostgreSQL and Keycloak as described above.
 Then run `./mvnw test` on macOS/Linux or `.\mvnw.cmd test` on Windows.
+
+`EventJoinConcurrencyTest` runs two independent transactions against PostgreSQL. It verifies that the competing join waits for the event lock, only one registration is committed, and the event is marked `FULL`. The full suite runs this test in GitHub Actions.
 
 From the `frontend` directory, install dependencies and run the headless
 browser tests and production build:
