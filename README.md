@@ -205,6 +205,8 @@ Docker credentials can also be overridden through environment variables before s
 
 ## Testing
 
+[Reproduce the HTTP benchmark](benchmarks/README.md) with an isolated PostgreSQL database.
+
 Run the event participation unit tests on Windows:
 
 ```powershell

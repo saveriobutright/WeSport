@@ -70,6 +70,7 @@ class EventJoinConcurrencyTest {
 
         var executor = Executors.newSingleThreadExecutor();
         try {
+            assertSummary(fixture.eventId(), 0, "OPEN");
             var secondBackend = new CompletableFuture<Integer>();
             var competingJoin = transactions.execute(status -> {
                 assertEquals(EventStatus.FULL, service.join(fixture.eventId(), null, first).getStatus());
@@ -89,6 +90,7 @@ class EventJoinConcurrencyTest {
             assertEquals(1L, participants.countByEvent_Id(fixture.eventId()));
             assertTrue(participants.existsByEvent_IdAndUser_Id(fixture.eventId(), fixture.firstId()));
             assertFalse(participants.existsByEvent_IdAndUser_Id(fixture.eventId(), fixture.secondId()));
+            assertSummary(fixture.eventId(), 1, "FULL");
             assertEquals(EventStatus.FULL, events.findById(fixture.eventId()).orElseThrow().getStatus());
         } finally {
             executor.shutdownNow();
@@ -125,6 +127,13 @@ class EventJoinConcurrencyTest {
         } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException error) {
             fail("The competing join did not obtain a PostgreSQL connection", error);
         }
+    }
+
+    private void assertSummary(Long id, int expectedCount, String expectedStatus) {
+        var summary = service.publicSummaries().stream()
+                .filter(row -> row.id().equals(id)).findFirst().orElseThrow();
+        assertEquals(expectedCount, summary.currentParticipants());
+        assertEquals(expectedStatus, summary.status());
     }
 
     private static Jwt principal(String subject) {

@@ -1,5 +1,6 @@
 package com.saverio.wesportbackend.service;
 
+import com.saverio.wesportbackend.dto.EventResponse;
 import com.saverio.wesportbackend.dto.CreateEventRequest;
 import com.saverio.wesportbackend.model.*;
 import com.saverio.wesportbackend.repository.*;
@@ -44,6 +45,10 @@ public class EventService {
                 .build();
 
         return eventRepo.save(e);
+    }
+
+    public List<EventResponse> publicSummaries() {
+        return eventRepo.findPublicSummaries();
     }
 
     public List<Event> publicList() {
