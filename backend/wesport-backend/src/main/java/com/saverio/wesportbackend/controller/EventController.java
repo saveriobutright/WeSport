@@ -29,9 +29,7 @@ public class EventController {
     // Lista pubblica
     @GetMapping("/public/events")
     public List<EventResponse> list() {
-        return eventService.publicList().stream().map(e ->
-                mapper.toResponse(e, (int) participantRepo.countByEvent_Id(e.getId()))
-        ).toList();
+        return eventService.publicSummaries();
     }
 
     // Dettaglio evento (pubblico)
